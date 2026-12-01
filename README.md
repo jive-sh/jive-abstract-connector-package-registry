@@ -1,5 +1,9 @@
 # jive-abstract-connector-package-registry
 
-**Renamed to [`jive-abstract-resource-connector-package-registry`](https://github.com/jive-sh/jive-abstract-resource-connector-package-registry)** ([npm](https://www.npmjs.com/package/jive-abstract-resource-connector-package-registry)). Jive's
-resource packages are named by their extends path, so this package continues there; its last release here stays on
-npm, deprecated, pointing to the new name. This repository is archived.
+The Jive abstract for package registries: organizations and packages. It declares the provider's resource types, each with its CRUD functions, and
+builds a connector's contract from them. A connector extends it as
+`jive-connector-package-registry-<system>`: a Convex component exposing `PackageRegistryComponentApi`, plus its connect code
+([jive-abstract-connector](https://github.com/jive-sh/jive-abstract-connector)).
+
+The definition is in `src/internal/public/package-registry.ts`. A connector's scaffold writes its functions and validators from
+it, and its build fails when the component differs from the contract.
