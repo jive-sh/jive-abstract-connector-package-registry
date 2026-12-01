@@ -1,4 +1,4 @@
-import type { ScaffoldFiles, ScaffoldInput } from "jive-abstract-resource";
+import type { ScaffoldFiles, ScaffoldInput } from "jive-abstract-connector/tools/resource-cli/public/abstract.ts";
 
 function lines(...text: ReadonlyArray<string>): string {
   return `${text.join("\n")}\n`;
