@@ -1,9 +1,41 @@
-# jive-abstract-connector-package-registry
+# jive-abstract-resource-provider-package-registry
 
-The Jive abstract for package registries: organizations and packages. It declares the provider's resource types, each with its CRUD functions, and
-builds a connector's contract from them. A connector, a `jive-connector-*` package that depends on this one, extends
-it: a Convex component exposing `PackageRegistryComponentApi`, plus its connect code
-([jive-abstract-connector](https://github.com/jive-sh/jive-abstract-connector)).
+The Jive resource provider for package registries. It defines what every package registry looks like to Jive: its
+resource types (the organizations publishing on it and their packages), the fields each one takes and returns, the
+permissions a grant can give on it, and the functions a connector exposes for it. A connector for a real system, such as
+`jive-connector-npm`, implements it, so Jive creates a package and lets its CI workflow publish it the same way on every
+registry, and the Jive app shows the same names for these resources on every package registry connector's page.
 
-The definition is in `src/internal/public/package-registry.ts`. A connector's scaffold writes its functions and validators from
-it, and its build fails when the component differs from the contract.
+This package is a library with no sign-in and no CLI. Signing in, the gate that checks every call, and the
+`jive-connector` CLI that builds a connector belong to
+[jive-abstract-connector](https://github.com/jive-sh/jive-abstract-connector), which defines `defineProvider` and
+`defineConnector`.
+
+## Resource types
+
+| Type | Label | Module | Is | Permissions |
+| --- | --- | --- | --- | --- |
+| `organization` | Organizations | `organizations` | An organization that publishes packages under its scope | `read` (create, get, list, update, remove) |
+| `package` | Packages | `packages` | A package on the registry, and the CI workflows allowed to publish it | `publish` (create, get, list), `administer` (update, remove) |
+
+An organization's id is its scope without the `@` (`acme`). A package's id is its name as the registry takes a new one,
+lowercase: `@acme/site`, in the reach of its scope `@acme`, or `site`, in the reach `unscoped`. A name the registry
+wouldn't take is refused, so it can't reach another package's address. A package's `publishers` are the CI workflows
+that may publish it by their own identity, with no registry token; each one read back is `validated` once it has
+published.
+
+The definition is in `src/internal/public/package-registry.ts`.
+
+## Implementing it
+
+A connector lists this provider with every other provider its account offers, under one sign-in:
+
+```ts
+import { defineConnector } from "jive-abstract-connector";
+import { packageRegistry } from "jive-abstract-resource-provider-package-registry";
+
+export const connector = defineConnector({ providers: [packageRegistry], system });
+```
+
+Its component then exposes `PackageRegistryComponentApi`, and the connector's build fails when the component's
+functions differ from it.

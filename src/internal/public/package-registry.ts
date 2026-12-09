@@ -39,6 +39,8 @@ export const packageRegistry = defineProvider({
   resourceTypes: {
     organization: defineResourceType({
       module: "organizations",
+      label: "Organizations",
+      description: "Organizations that publish packages under their scope",
       spec: v.object({ name: v.string() }),
       resource: v.object({ id: v.string(), name: v.string() }),
       changes: v.object({}),
@@ -53,6 +55,8 @@ export const packageRegistry = defineProvider({
     }),
     package: defineResourceType({
       module: "packages",
+      label: "Packages",
+      description: "Packages on the registry, and the CI workflows allowed to publish them",
       spec: v.object({ name: v.string(), access, publishers: v.array(publisher) }),
       resource: v.object({
         id: v.string(),
